@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SONNA · lucro real</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1d1b19; --muted:#6b6660; --line:#e4e0da; --ok:#1f7a4d; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151413; --panel:#1f1d1b; --ink:#f1eee9; --muted:#a39d95; --line:#34302c; --ok:#5cc28d; --bad:#ff7a70; } }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font: 600 26px/1.1 Georgia, serif; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h3 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .big { font: 600 30px/1.15 Georgia, serif; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 14px; }
+  dt { color: var(--muted); } dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 12em; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); min-height: 40px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .camp { display: block; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<section id="login" style="max-width:360px;margin:18vh auto;padding:0 16px;text-align:center">
+  <h1>SONNA</h1>
+  <p class="lead">Digite a senha do painel</p>
+  <form id="form"><input id="senha" type="password" autocomplete="current-password" style="font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px">
+  <button style="margin-top:10px;width:100%;min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600">Entrar</button></form>
+  <p class="note" id="erro"></p>
+</section>
+<main id="painel" hidden>
+  <h1>SONNA · lucro real</h1>
+  <p class="lead" id="resumo">Carregando…</p>
+  <section class="cards" id="cards"></section>
+
+  <h2>Por anúncio</h2>
+  <div class="bar"><label for="per">Período</label>
+    <select id="per"><option>Hoje</option><option>Ontem</option><option>3 dias</option><option>7 dias</option></select></div>
+  <div class="wrap"><table>
+    <thead><tr><th>Anúncio</th><th>Gasto</th><th>Cliques</th><th>CPC</th><th>Carrinhos</th><th>IC</th><th>Vendas</th><th>CPA</th><th>Faturamento</th><th>Custo produto</th><th>Lucro</th></tr></thead>
+    <tbody id="ads"></tbody></table></div>
+  <p class="note">Venda = pedido pago na Shopify, ligado ao anúncio pela UTM do pedido. Pedidos sem UTM entram no total mas em nenhum anúncio.</p>
+
+  <h2>Cortes e observações</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Anúncio</th><th>Ação</th><th>Por quê</th><th>Resultado</th><th>Quando</th></tr></thead>
+    <tbody id="cortes"></tbody></table></div>
+  <p class="note">As regras de corte rodam sozinhas de hora em hora no Google. Cada ação também chega por e-mail.</p>
+
+  <h2>Todas as métricas</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Métrica</th><th>Hoje</th><th>Ontem</th><th>3 dias</th><th>7 dias</th></tr></thead>
+    <tbody id="comp"></tbody></table></div>
+
+  <p class="note">Lucro = faturamento − taxas (Yampi 2,5% + Appmax 3,45% cartão ou R$ 1 Pix) − custo dos produtos (tabela em US$, Liplegging + Short = US$ 22 o par, Liplegging + Faixa = US$ 16,70 o par) − gasto em ads (SONNA 01, Sonna BR 01 e SONNA 03; dólar pela cotação comercial). IOF do cartão e imposto sobre a venda não entram.</p>
+  <p class="note" id="hora"></p>
+  <p class="note"><a href="#" id="sair" style="color:var(--muted)">Sair deste aparelho</a></p>
+</main>
+<script>
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbyWOqzIDPEX9bQ1ZNqLZGu0QrhkcuVYcmOCTc1f4S_hEp1eFsTbR0ZVCg2nxPkqzat5/exec";
+  var cortesDados = null;
+  function getSenha() { try { return localStorage.getItem("sonna_senha") || ""; } catch (e) { return ""; } }
+  function setSenha(v) { try { v ? localStorage.setItem("sonna_senha", v) : localStorage.removeItem("sonna_senha"); } catch (e) {} }
+  var dados = null;
+  var P = ['Hoje', 'Ontem', '3 dias', '7 dias'];
+  function f(v, t) {
+    if (v === null || v === undefined || isNaN(v)) return '—';
+    if (t === 'brl') return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    if (t === 'pct') return (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+    if (t === 'x') return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + 'x';
+    return Number(v).toLocaleString('pt-BR');
+  }
+  function el(tag, txt, cls) { var e = document.createElement(tag); if (txt !== undefined) e.textContent = txt; if (cls) e.className = cls; return e; }
+  function by(p) { return dados.totais.filter(function (t) { return t.periodo === p; })[0] || {}; }
+
+  function cards() {
+    var box = document.getElementById('cards'); box.replaceChildren();
+    P.forEach(function (p) {
+      var t = by(p), c = el('article', undefined, 'card');
+      c.appendChild(el('h3', p === '3 dias' || p === '7 dias' ? 'Últimos ' + p : p));
+      c.appendChild(el('div', f(t.lucro, 'brl'), 'big ' + (t.lucro >= 0 ? 'ok' : 'bad')));
+      c.appendChild(el('p', 'lucro · margem ' + f(t.margem, 'pct'), 'sub'));
+      var dl = el('dl');
+      [['Faturamento', f(t.receita, 'brl')], ['Custo dos produtos', f(t.custo, 'brl')], ['Taxas', f(t.taxas, 'brl')], ['Gasto em ads', f(t.gasto, 'brl')],
+       ['Pagos / gerados', f(t.vendas) + ' / ' + f(t.gerados)], ['CPA', f(t.cpa, 'brl')], ['ROAS', f(t.roas, 'x')]].forEach(function (r) { dl.appendChild(el('dt', r[0])); dl.appendChild(el('dd', r[1])); });
+      c.appendChild(dl); box.appendChild(c);
+    });
+  }
+  function ads() {
+    var p = document.getElementById('per').value, tb = document.getElementById('ads'); tb.replaceChildren();
+    var linhas = dados.anuncios.filter(function (a) { return a.periodo === p; });
+    if (!linhas.length) { var tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 11; td.textContent = 'Nenhum anúncio gastou nesse período.'; return; }
+    linhas.forEach(function (a) {
+      var tr = tb.insertRow(), n = tr.insertCell();
+      n.appendChild(el('span', a.anuncio)); n.appendChild(el('span', a.conta + ' · ' + a.campanha, 'camp'));
+      [['gasto', 'brl'], ['cliques'], ['cpc', 'brl'], ['carrinhos'], ['ics'], ['vendas'], ['cpa', 'brl'], ['receita', 'brl'], ['custo', 'brl'], ['lucro', 'brl']].forEach(function (k) {
+        var td = tr.insertCell(); td.textContent = f(a[k[0]], k[1]); if (k[0] === 'lucro') td.className = a.lucro >= 0 ? 'ok' : 'bad';
+      });
+    });
+  }
+  function comp() {
+    var tb = document.getElementById('comp'); tb.replaceChildren();
+    [['Faturamento', 'receita', 'brl'], ['Taxas', 'taxas', 'brl'], ['Custo dos produtos', 'custo', 'brl'], ['Gasto em ads', 'gasto', 'brl'], ['Lucro', 'lucro', 'brl'],
+     ['Margem', 'margem', 'pct'], ['ROAS', 'roas', 'x'], ['Pedidos gerados', 'gerados'], ['Pedidos pagos', 'vendas'], ['CPA', 'cpa', 'brl'],
+     ['Cliques no link', 'cliques'], ['CPC', 'cpc', 'brl'], ['Adições ao carrinho', 'carrinhos'], ['Inícios de checkout', 'ics']].forEach(function (m) {
+      var tr = tb.insertRow(); tr.insertCell().textContent = m[0];
+      P.forEach(function (p) { var v = by(p)[m[1]], td = tr.insertCell(); td.textContent = f(v, m[2]); if (m[1] === 'lucro' && v !== null) td.className = v >= 0 ? 'ok' : 'bad'; });
+    });
+  }
+  function resumo() {
+    var fr = function (p, n) { var t = by(p); return n + ' ' + (t.lucro >= 0 ? 'lucro' : 'prejuízo') + ' de ' + f(Math.abs(t.lucro), 'brl') + ', ' + f(t.vendas) + ' vendas pagas, CPA ' + f(t.cpa, 'brl'); };
+    document.getElementById('resumo').textContent = [fr('Hoje', 'Hoje:'), fr('Ontem', 'Ontem:'), fr('7 dias', 'Últimos 7 dias:')].join('. ') + '.';
+    document.getElementById('hora').textContent = 'Atualizado em ' + new Date(dados.gerado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' · dólar a R$ ' + Number(dados.cotacao).toFixed(2).replace('.', ',') + ' · a página recarrega sozinha a cada 5 min.';
+  }
+  function cortes() {
+    (function (txt) {
+      var c = cortesDados || {}, tb = document.getElementById('cortes'); tb.replaceChildren();
+      var nomes = {}; (dados ? dados.anuncios : []).forEach(function (a) { nomes[a.ad_id] = a.anuncio; });
+      var linhas = [];
+      Object.keys(c.observacao || {}).forEach(function (id) { var o = c.observacao[id]; var fim = o.ate ? new Date(o.ate) : new Date(new Date(o.desde).getTime() + 864e5); var quando = o.tipo === 'meio_ticket' ? 'pausa se gastar R$ ' + Math.round(o.limite) + ' sem a 2ª venda' : null;
+        linhas.push([nomes[id] || id, 'Em observação', o.motivo, quando || 'decide em ' + fim.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }), o.desde]); });
+      (c.log || []).slice().reverse().forEach(function (e) { linhas.push([e.anuncio, { pausar: 'Pausado', liberar: 'Saiu da observação', observar: 'Em observação', observar_reduzir: 'Orçamento −30%', renovar: 'Mais 24 h', meio_ticket: 'Meio ticket (+R$ 70)' }[e.acao] || e.acao, e.regra, e.resultado, e.quando]); });
+      if (!linhas.length) { var td = tb.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'Nenhum corte ainda.'; return; }
+      linhas.forEach(function (l) { var tr = tb.insertRow(); for (var i = 0; i < 4; i++) { var td = tr.insertCell(); td.textContent = l[i] || ''; if (i) td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; }
+        tr.insertCell().textContent = new Date(l[4]).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }); });
+    })();
+  }
+  function carregar() {
+    var s = getSenha(); if (!s) { mostrarLogin(''); return; }
+    fetch(API + '?formato=json&s=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.erro) { setSenha(''); mostrarLogin('Senha errada.'); return; }
+      document.getElementById('login').hidden = true; document.getElementById('painel').hidden = false;
+      if (!j.dados) { document.getElementById('resumo').textContent = 'Ainda sem dados.'; return; }
+      dados = j.dados; cortesDados = j.cortes; cards(); ads(); comp(); resumo(); cortes();
+    }).catch(function (e) { document.getElementById('resumo').textContent = 'Erro ao carregar: ' + e.message; });
+  }
+  function mostrarLogin(msg) { document.getElementById('painel').hidden = true; document.getElementById('login').hidden = false; document.getElementById('erro').textContent = msg; }
+  document.getElementById('form').addEventListener('submit', function (ev) { ev.preventDefault(); setSenha(document.getElementById('senha').value); document.getElementById('erro').textContent = 'Entrando…'; carregar(); });
+  document.getElementById('sair').addEventListener('click', function (ev) { ev.preventDefault(); setSenha(''); mostrarLogin(''); });
+  document.getElementById('per').addEventListener('change', function () { if (dados) ads(); });
+  carregar();
+  setInterval(carregar, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
