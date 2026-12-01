@@ -97,6 +97,7 @@
       c.appendChild(el('p', 'lucro · margem ' + f(t.margem, 'pct'), 'sub'));
       var dl = el('dl');
       [['Faturamento', f(t.receita, 'brl')], ['Custo dos produtos', f(t.custo, 'brl')], ['Taxas', f(t.taxas, 'brl')], ['Gasto em ads', f(t.gasto, 'brl')],
+       ['Reembolsos / chargebacks', t.estornos ? f(t.estornos) + ' · −' + f(t.perda_estornos, 'brl') : '0'],
        ['Pagos / gerados', f(t.vendas) + ' / ' + f(t.gerados)], ['CPA', f(t.cpa, 'brl')], ['ROAS', f(t.roas, 'x')]].forEach(function (r) { dl.appendChild(el('dt', r[0])); dl.appendChild(el('dd', r[1])); });
       c.appendChild(dl); box.appendChild(c);
     });
@@ -115,8 +116,9 @@
   }
   function comp() {
     var tb = document.getElementById('comp'); tb.replaceChildren();
-    [['Faturamento', 'receita', 'brl'], ['Taxas', 'taxas', 'brl'], ['Custo dos produtos', 'custo', 'brl'], ['Gasto em ads', 'gasto', 'brl'], ['Lucro', 'lucro', 'brl'],
-     ['Margem', 'margem', 'pct'], ['ROAS', 'roas', 'x'], ['Pedidos gerados', 'gerados'], ['Pedidos pagos', 'vendas'], ['CPA', 'cpa', 'brl'],
+    [['Faturamento', 'receita', 'brl'], ['Taxas', 'taxas', 'brl'], ['Custo dos produtos', 'custo', 'brl'], ['Gasto em ads', 'gasto', 'brl'],
+     ['Reembolsos e chargebacks (qtd)', 'estornos'], ['Chargebacks (qtd)', 'chargebacks'], ['Valor devolvido', 'estornado', 'brl'], ['Perda com estornos', 'perda_estornos', 'brl'],
+     ['Lucro', 'lucro', 'brl'], ['Margem', 'margem', 'pct'], ['ROAS', 'roas', 'x'], ['Pedidos gerados', 'gerados'], ['Pedidos pagos', 'vendas'], ['CPA', 'cpa', 'brl'],
      ['Cliques no link', 'cliques'], ['CPC', 'cpc', 'brl'], ['Adições ao carrinho', 'carrinhos'], ['Inícios de checkout', 'ics']].forEach(function (m) {
       var tr = tb.insertRow(); tr.insertCell().textContent = m[0];
       P.forEach(function (p) { var v = by(p)[m[1]], td = tr.insertCell(); td.textContent = f(v, m[2]); if (m[1] === 'lucro' && v !== null) td.className = v >= 0 ? 'ok' : 'bad'; });
