@@ -51,9 +51,9 @@
   <div class="bar"><label for="per">Período</label>
     <select id="per"><option>Hoje</option><option>Ontem</option><option>3 dias</option><option>7 dias</option></select></div>
   <div class="wrap"><table>
-    <thead><tr><th>Anúncio</th><th>Gasto</th><th>Cliques</th><th>CPC</th><th>Carrinhos</th><th>IC</th><th>Vendas</th><th>CPA</th><th>Faturamento</th><th>Custo produto</th><th>Lucro</th></tr></thead>
+    <thead><tr><th>Anúncio</th><th>Gasto</th><th>Cliques</th><th>CPC</th><th>Carrinhos</th><th>IC</th><th>Vendas</th><th>CPA</th><th>CPA máx.</th><th>Ticket</th><th>ROAS</th><th>Faturamento</th><th>Custo produto</th><th>Lucro</th></tr></thead>
     <tbody id="ads"></tbody></table></div>
-  <p class="note">Venda = pedido pago na Shopify, ligado ao anúncio pela UTM do pedido. Pedidos sem UTM entram no total mas em nenhum anúncio.</p>
+  <p class="note">Venda = pedido pago na Shopify, ligado ao anúncio pela UTM do pedido. Pedido sem UTM vai para o anúncio a que a Meta atribuiu uma compra de mesmo valor no mesmo dia; se não casar, entra só no total. ROAS = faturamento ÷ gasto; CPA máx. = 80% do que cada venda do anúncio deixa.</p>
 
   <h2>Cortes e observações</h2>
   <div class="wrap"><table>
@@ -109,7 +109,7 @@
     linhas.forEach(function (a) {
       var tr = tb.insertRow(), n = tr.insertCell();
       n.appendChild(el('span', a.anuncio)); n.appendChild(el('span', a.conta + ' · ' + a.campanha, 'camp'));
-      [['gasto', 'brl'], ['cliques'], ['cpc', 'brl'], ['carrinhos'], ['ics'], ['vendas'], ['cpa', 'brl'], ['receita', 'brl'], ['custo', 'brl'], ['lucro', 'brl']].forEach(function (k) {
+      [['gasto', 'brl'], ['cliques'], ['cpc', 'brl'], ['carrinhos'], ['ics'], ['vendas'], ['cpa', 'brl'], ['cpa_max', 'brl'], ['ticket', 'brl'], ['roas', 'x'], ['receita', 'brl'], ['custo', 'brl'], ['lucro', 'brl']].forEach(function (k) {
         var td = tr.insertCell(); td.textContent = f(a[k[0]], k[1]); if (k[0] === 'lucro') td.className = a.lucro >= 0 ? 'ok' : 'bad';
       });
     });
