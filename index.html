@@ -3,57 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>SONNA · lucro real</title>
+<title>SONNA · Dashboard de Lucro</title>
 <style>
-  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1d1b19; --muted:#6b6660; --line:#e4e0da; --ok:#1f7a4d; --bad:#b3261e; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#151413; --panel:#1f1d1b; --ink:#f1eee9; --muted:#a39d95; --line:#34302c; --ok:#5cc28d; --bad:#ff7a70; } }
+  :root { --bg:#060907; --panel:#0d1310; --panel2:#101813; --ink:#eef5f0; --muted:#8d9b92; --line:#1c2a21; --verde:#4ade80; --verde2:#22c55e; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; }
   * { box-sizing: border-box; min-width: 0; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
-  h1 { font: 600 26px/1.1 Georgia, serif; margin: 0 0 4px; }
-  h2 { font-size: 17px; margin: 28px 0 10px; }
-  .lead { color: var(--muted); margin: 0 0 18px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-  .card h3 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
-  .big { font: 600 30px/1.15 Georgia, serif; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
-  .sub { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
-  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 14px; }
-  dt { color: var(--muted); } dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .ok { color: var(--ok); } .bad { color: var(--bad); }
-  .wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 12em; }
-  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  body { margin: 0; background: radial-gradient(1200px 500px at 10% -10%, #0f2a18 0%, transparent 60%), var(--bg); color: var(--ink);
+    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 18px 48px; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+  h1 em { font-style: normal; color: var(--verde); }
+  .sub { color: var(--muted); font-size: 13px; margin: 4px 0 16px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tabs button { font: inherit; font-size: 13px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 7px 14px; cursor: pointer; min-height: 36px; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-pressed="true"] { color: var(--verde); border-color: #2c5a3b; background: #0f2017; font-weight: 600; }
+  .insight { background: linear-gradient(180deg, #0f1712, #0b110d); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; }
+  .insight .frase { font-weight: 600; margin: 0 0 8px; }
+  .insight .frase b { color: var(--verde); }
+  .insight ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 4px 24px; font-size: 13px; }
+  .insight li { display: flex; gap: 8px; align-items: baseline; color: #cfdad3; }
+  .insight li span.i { flex: none; width: 16px; text-align: center; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 23px; } }
+  .card { position: relative; background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 14px; }
+  .card.destaque { border-color: #2f7d4a; box-shadow: 0 0 0 1px #1f5132 inset, 0 0 28px -8px rgba(74,222,128,.35); }
+  .card h3 { margin: 0; font-size: 13px; font-weight: 600; color: #cfdad3; display: flex; gap: 6px; align-items: center; padding-right: 40px; }
+  .card h3 .q { width: 15px; height: 15px; border: 1px solid #4b5a51; border-radius: 50%; font-size: 10px; display: inline-grid; place-items: center; color: var(--muted); cursor: help; }
+  .card .ic { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 8px; background: #11261a; border: 1px solid #1f4a2d; display: grid; place-items: center; color: var(--verde); }
+  .card .ic svg { width: 16px; height: 16px; }
+  .valor { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 12px 0 8px; font-variant-numeric: tabular-nums; }
+  .card.destaque .valor { font-size: 34px; }
+  .valor.neg { color: var(--bad); }
+  .rodape { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+  .chip { display: inline-flex; gap: 3px; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .chip.bom { background: #123321; color: var(--ok); } .chip.ruim { background: #3a1616; color: var(--bad); } .chip.neutro { background: #1d2620; color: var(--muted); }
+  .mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+  .mini .card { padding: 12px 16px; } .mini .valor { font-size: 20px; margin: 6px 0 4px; }
+  h2 { font-size: 16px; margin: 30px 0 10px; }
+  .wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 13em; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: #0b110d; }
   tr:last-child td { border-bottom: 0; }
-  .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-  select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); min-height: 40px; }
-  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
   .camp { display: block; font-size: 12px; color: var(--muted); }
+  .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .chave { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; cursor: pointer; min-height: 36px; }
+  .chave input { accent-color: var(--verde2); width: 18px; height: 18px; }
+  table.ord th { cursor: pointer; user-select: none; } table.ord th:hover { color: var(--ink); }
+  table.ord th.sel { color: var(--verde); }
+  .st { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #1d2620; color: var(--muted); }
+  .st.on { background: #123321; color: var(--ok); } .st.erro { background: #3a1616; color: var(--bad); }
+  table.ord th:first-child, table.ord td:first-child { min-width: 7em; }
+  td.esq, th.esq { text-align: left; white-space: normal; } td.larga { min-width: 17em; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
 </style>
 </head>
 <body>
 <section id="login" style="max-width:360px;margin:18vh auto;padding:0 16px;text-align:center">
-  <h1>SONNA</h1>
-  <p class="lead">Digite a senha do painel</p>
+  <h1>SONNA · Dashboard de <em>Lucro</em></h1>
+  <p class="sub">Digite a senha do painel</p>
   <form id="form"><input id="senha" type="password" autocomplete="current-password" style="font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px">
-  <button style="margin-top:10px;width:100%;min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600">Entrar</button></form>
+  <button style="margin-top:10px;width:100%;min-height:44px;border:0;border-radius:10px;background:var(--verde2);color:#04140a;font:inherit;font-weight:700;cursor:pointer">Entrar</button></form>
   <p class="note" id="erro"></p>
 </section>
 <main id="painel" hidden>
-  <h1>SONNA · lucro real</h1>
-  <p class="lead" id="resumo">Carregando…</p>
-  <section class="cards" id="cards"></section>
+  <h1>SONNA · Dashboard de <em>Lucro</em></h1>
+  <p class="sub" id="sub">Carregando…</p>
+  <nav class="tabs" id="tabs" aria-label="Período"></nav>
+  <section class="insight" id="insight"><p class="frase">Carregando…</p></section>
+  <section class="grid" id="cards"></section>
+  <section class="mini" id="mini"></section>
 
-  <h2>Por anúncio</h2>
-  <div class="bar"><label for="per">Período</label>
-    <select id="per"><option>Hoje</option><option>Ontem</option><option>3 dias</option><option>7 dias</option></select></div>
-  <div class="wrap"><table>
-    <thead><tr><th>Anúncio</th><th>Gasto</th><th>Cliques</th><th>CPC</th><th>Carrinhos</th><th>IC</th><th>Vendas</th><th>CPA</th><th>CPA máx.</th><th>Ticket</th><th>ROAS</th><th>Faturamento</th><th>Custo produto</th><th>Lucro</th></tr></thead>
-    <tbody id="ads"></tbody></table></div>
-  <p class="note">Venda = pedido pago na Shopify, ligado ao anúncio pela UTM do pedido. Pedido sem UTM vai para o anúncio a que a Meta atribuiu uma compra de mesmo valor no mesmo dia; se não casar, entra só no total. ROAS = faturamento ÷ gasto; CPA máx. = 80% do que cada venda do anúncio deixa.</p>
+  <div class="barra">
+    <h2 id="tit-camp">Campanhas</h2>
+    <label class="chave"><input type="checkbox" id="so-ativos"> Só o que está rodando agora</label>
+  </div>
+  <div class="wrap"><table class="ord" data-t="camp"><thead><tr id="h-camp"></tr></thead><tbody id="camp"></tbody></table></div>
+
+  <h2 id="tit-ads">Anúncios</h2>
+  <div class="wrap"><table class="ord" data-t="ads"><thead><tr id="h-ads"></tr></thead><tbody id="ads"></tbody></table></div>
+  <p class="note">Clique no título de uma coluna para ordenar. Status = situação agora na Meta. Venda = pedido pago na Shopify, ligado ao anúncio pela UTM do pedido; pedido sem UTM vai para o anúncio a que a Meta atribuiu uma compra de mesmo valor no mesmo dia (se não casar, entra só no total do topo, não nas tabelas). Lucro = faturamento − taxas − produto − gasto. CPA máx. = 80% do que cada venda do anúncio deixa.</p>
 
   <h2>Cortes e observações</h2>
   <div class="wrap"><table>
@@ -63,10 +95,10 @@
 
   <h2>Todas as métricas</h2>
   <div class="wrap"><table>
-    <thead><tr><th>Métrica</th><th>Hoje</th><th>Ontem</th><th>3 dias</th><th>7 dias</th></tr></thead>
+    <thead id="comp-h"></thead>
     <tbody id="comp"></tbody></table></div>
 
-  <p class="note">Lucro = faturamento − taxas (Yampi 2,5% + Appmax 3,45% cartão ou R$ 1 Pix) − custo dos produtos (tabela em US$, Liplegging + Short = US$ 22 o par, Liplegging + Faixa = US$ 16,70 o par) − gasto em ads (SONNA 01, Sonna BR 01 e SONNA 03; dólar pela cotação comercial). IOF do cartão e imposto sobre a venda não entram.</p>
+  <p class="note">Lucro líquido estimado = faturamento aprovado − taxas (Yampi 2,5% + Appmax 3,45% cartão ou R$ 1 Pix) − custo dos produtos (tabela em US$ do SIHI de 14/12: 1 peça 14,39 · 2 peças 24,80 · 3 peças 33,32 · 6 peças 59; legging e short contam igual; + 2,31 por manguito; + 10 por Sculpt; custo real do SIHI quando o pedido já tem) − reembolsos e chargebacks − gasto em ads (SONNA 01, Sonna BR 01 e SONNA 03; dólar pela cotação comercial). IOF do cartão, imposto e despesas fixas não entram.</p>
   <p class="note" id="hora"></p>
   <p class="note"><a href="#" id="sair" style="color:var(--muted)">Sair deste aparelho</a></p>
 </main>
@@ -76,85 +108,200 @@
   var cortesDados = null;
   function getSenha() { try { return localStorage.getItem("sonna_senha") || ""; } catch (e) { return ""; } }
   function setSenha(v) { try { v ? localStorage.setItem("sonna_senha", v) : localStorage.removeItem("sonna_senha"); } catch (e) {} }
-  var dados = null;
-  var P = ['Hoje', 'Ontem', '3 dias', '7 dias'];
+  var P = ['Hoje', 'Ontem', '3 dias', '7 dias', '30 dias', '60 dias', 'Este mês'];
+  var ordem = { camp: ['lucro', -1], ads: ['lucro', -1] };
+  var dados = null, per = 'Hoje';
+  var ICON = {
+    lucro: '<path d="M4 7h16v10H4z"/><circle cx="12" cy="12" r="2.5"/>',
+    fat: '<path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/>',
+    pct: '<path d="M6 18L18 6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
+    ads: '<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 010 6"/>',
+    pulso: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    alvo: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    gauge: '<path d="M5 17a8 8 0 1114 0"/><path d="M12 13l4-4"/>',
+    tag: '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="9" cy="9" r="1.5"/>',
+    caixa: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'
+  };
+  function ic(n) { return '<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + '</svg></span>'; }
   function f(v, t) {
-    if (v === null || v === undefined || isNaN(v)) return '—';
+    if (v === null || v === undefined || isNaN(v) || !isFinite(v)) return '—';
     if (t === 'brl') return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    if (t === 'pct') return (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
-    if (t === 'x') return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + 'x';
-    return Number(v).toLocaleString('pt-BR');
+    if (t === 'pct') return (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    if (t === 'x') return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '×';
+    if (t === 'dec') return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return Math.round(Number(v)).toLocaleString('pt-BR');
   }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function el(tag, txt, cls) { var e = document.createElement(tag); if (txt !== undefined) e.textContent = txt; if (cls) e.className = cls; return e; }
   function by(p) { return dados.totais.filter(function (t) { return t.periodo === p; })[0] || {}; }
 
-  function cards() {
-    var box = document.getElementById('cards'); box.replaceChildren();
+  // métricas derivadas de um total
+  function calc(t) {
+    if (!t) return null;
+    var receita = t.receita || 0, mc = receita - (t.taxas || 0) - (t.custo || 0) - (t.perda_estornos || 0), meta = dados.meta_margem || 0.2;
+    var mcMeta = mc - meta * receita;
+    return { t: t, receita: receita, lucro: t.lucro, margem: t.margem, gasto: t.gasto, mer: t.gasto ? receita / t.gasto : null,
+      roasEq: mc > 0 ? receita / mc : null, cpa: t.cpa, cpaEq: t.vendas ? mc / t.vendas : null,
+      cpaMeta: t.vendas && mcMeta > 0 ? mcMeta / t.vendas : null, roasMeta: mcMeta > 0 ? receita / mcMeta : null,
+      ticket: t.vendas ? receita / t.vendas : null, vendas: t.vendas, unidades: t.unidades, upp: t.vendas ? (t.unidades || 0) / t.vendas : null,
+      custo: t.custo, custoPct: receita ? (t.custo || 0) / receita : null, taxas: t.taxas, meta: meta };
+  }
+  // chip de variação: bomSeSobe = true quando subir é bom
+  function chip(atual, antes, bomSeSobe, modo) {
+    if (atual == null || antes == null || !isFinite(atual) || !isFinite(antes)) return '';
+    var d, txt;
+    if (modo === 'pp') { d = (atual - antes) * 100; if (Math.abs(d) < 0.05) return '<span class="chip neutro">= 0 p.p.</span>'; txt = f(Math.abs(d), 'dec') + ' p.p.'; }
+    else if (antes === 0) return '';
+    else if (modo === 'brl' || antes < 0) { d = atual - antes; if (Math.abs(d) < 0.005) return '<span class="chip neutro">= R$ 0</span>'; txt = f(Math.abs(d), 'brl'); }
+    else { d = (atual - antes) / Math.abs(antes); if (Math.abs(d) < 0.0005) return '<span class="chip neutro">= 0%</span>'; txt = f(Math.abs(d), 'pct'); }
+    var bom = (d > 0) === bomSeSobe;
+    return '<span class="chip ' + (bom ? 'bom' : 'ruim') + '">' + (d > 0 ? '↗' : '↘') + ' ' + txt + '</span>';
+  }
+  function card(o) {
+    return '<article class="card' + (o.destaque ? ' destaque' : '') + '">' + ic(o.ic) +
+      '<h3>' + esc(o.nome) + ' <span class="q" title="' + esc(o.ajuda) + '">i</span></h3>' +
+      '<div class="valor' + (o.neg ? ' neg' : '') + '">' + o.valor + '</div>' +
+      '<div class="rodape">' + (o.chip || '') + (o.extra ? '<span>' + o.extra + '</span>' : '') + '</div></article>';
+  }
+
+  function tabs() {
+    var nav = document.getElementById('tabs'); nav.replaceChildren();
     P.forEach(function (p) {
-      var t = by(p), c = el('article', undefined, 'card');
-      c.appendChild(el('h3', p === '3 dias' || p === '7 dias' ? 'Últimos ' + p : p));
-      c.appendChild(el('div', f(t.lucro, 'brl'), 'big ' + (t.lucro >= 0 ? 'ok' : 'bad')));
-      c.appendChild(el('p', 'lucro · margem ' + f(t.margem, 'pct'), 'sub'));
-      var dl = el('dl');
-      [['Faturamento', f(t.receita, 'brl')], ['Custo dos produtos', f(t.custo, 'brl')], ['Taxas', f(t.taxas, 'brl')], ['Gasto em ads', f(t.gasto, 'brl')],
-       ['Reembolsos / chargebacks', t.estornos ? f(t.estornos) + ' · −' + f(t.perda_estornos, 'brl') : '0'],
-       ['Pagos / gerados', f(t.vendas) + ' / ' + f(t.gerados)], ['CPA', f(t.cpa, 'brl')], ['ROAS', f(t.roas, 'x')]].forEach(function (r) { dl.appendChild(el('dt', r[0])); dl.appendChild(el('dd', r[1])); });
-      c.appendChild(dl); box.appendChild(c);
+      var b = el('button', p); b.type = 'button'; b.setAttribute('aria-pressed', p === per);
+      b.addEventListener('click', function () { per = p; render(); }); nav.appendChild(b);
     });
+  }
+
+  function render() {
+    tabs();
+    var a = calc(by(per)), cmp = dados.comparacao && dados.comparacao[per], b = cmp ? calc(cmp) : null, rot = cmp ? cmp.rotulo : '';
+    var hora = new Date(dados.gerado).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+    document.getElementById('sub').textContent = 'SONNA 01 · Sonna BR 01 · SONNA 03 · ' + per + ' · ao vivo, atualizado às ' + hora;
+    var c = function (k, bom, modo) { return b ? chip(a[k], b[k], bom, modo) : ''; };
+    var rotS = rot ? esc(rot) : '';
+
+    // resumo em frase
+    var t = a.t, ins = document.getElementById('insight'), li = [];
+    var frase = f(t.vendas) + (t.vendas === 1 ? ' pedido somou <b>' : ' pedidos somaram <b>') + f(a.receita, 'brl') + '</b>. Depois de devoluções, produto, taxas e anúncios, ' +
+      (a.lucro >= 0 ? 'sobraram <b>' + f(a.lucro, 'brl') + '</b> (' + f(a.margem, 'pct') + ' de margem).' : 'ficou um prejuízo de <b style="color:var(--bad)">' + f(-a.lucro, 'brl') + '</b>.');
+    if (!t.vendas && !t.gasto) frase = 'Sem vendas e sem gasto em anúncios nesse período ainda.';
+    if (b && b.lucro != null) li.push([a.lucro >= b.lucro ? '✓' : '!', a.lucro >= b.lucro ? 'ok' : 'bad', 'Lucro ' + (a.lucro >= b.lucro ? 'subiu' : 'caiu') + ' ' + (b.lucro > 0 ? f(Math.abs((a.lucro - b.lucro) / b.lucro), 'pct') : f(Math.abs(a.lucro - b.lucro), 'brl')) + ' ' + rot.replace(/^vs /, 'vs. ') + ' (' + f(b.lucro, 'brl') + ').']);
+    if (a.cpa != null && b && b.cpa) li.push([a.cpa <= b.cpa ? '✓' : '!', a.cpa <= b.cpa ? 'ok' : 'bad', 'CPA ' + (a.cpa <= b.cpa ? 'caiu' : 'subiu') + ' ' + f(Math.abs((a.cpa - b.cpa) / b.cpa), 'pct') + ', para ' + f(a.cpa, 'brl') + '.']);
+    if (t.vendas) {
+      if (a.margem >= a.meta) li.push(['✓', 'ok', 'Acima da meta de ' + f(a.meta, 'pct') + ' de margem.']);
+      else if (a.lucro >= 0) li.push(['⚠', 'warn', 'Lucrativo, mas abaixo da meta de ' + f(a.meta, 'pct') + ': o CPA precisa ficar em até ' + f(a.cpaMeta, 'brl') + ' (ROAS ' + f(a.roasMeta, 'x') + ').']);
+      else li.push(['!', 'bad', 'No prejuízo: o CPA de equilíbrio é ' + f(a.cpaEq, 'brl') + ' (ROAS ' + f(a.roasEq, 'x') + '); para a meta de ' + f(a.meta, 'pct') + ', até ' + f(a.cpaMeta, 'brl') + '.']);
+    }
+    var custos = [['anúncios', a.gasto || 0], ['custo dos produtos', a.custo || 0], ['taxas', a.taxas || 0]].sort(function (x, y) { return y[1] - x[1]; });
+    if (custos[0][1] > 0) li.push(['○', '', 'Maior custo variável: ' + custos[0][0] + ' (' + f(custos[0][1], 'brl') + (a.receita ? ', ' + f(custos[0][1] / a.receita, 'pct') + ' da receita' : '') + ').']);
+    if (t.estornos) li.push(['!', 'bad', t.estornos + (t.estornos > 1 ? ' reembolsos/chargebacks' : ' reembolso/chargeback') + ': −' + f(t.perda_estornos, 'brl') + ' (' + esc(t.estornos_lista || '') + ').']);
+    ins.innerHTML = '<p class="frase">' + frase + '</p><ul>' + li.map(function (l) { return '<li><span class="i" style="color:var(--' + (l[1] || 'muted') + ')">' + l[0] + '</span><span>' + l[2] + '</span></li>'; }).join('') + '</ul>';
+
+    // cards
+    var folga = a.cpaEq != null && a.cpa != null ? a.cpaEq - a.cpa : null;
+    document.getElementById('cards').innerHTML = [
+      card({ nome: 'Lucro líquido estimado', ic: 'lucro', destaque: true, valor: f(a.lucro, 'brl'), neg: a.lucro < 0, chip: c('lucro', true), extra: rotS, ajuda: 'Faturamento − taxas − custo dos produtos − reembolsos/chargebacks − gasto em anúncios.' }),
+      card({ nome: 'Faturamento aprovado', ic: 'fat', valor: f(a.receita, 'brl'), chip: c('receita', true), extra: rotS, ajuda: 'Soma dos pedidos pagos na Shopify.' }),
+      card({ nome: 'Margem líquida', ic: 'pct', valor: f(a.margem, 'pct'), neg: a.margem < 0, chip: c('margem', true, 'pp'), extra: 'Meta: ' + f(a.meta, 'pct'), ajuda: 'Lucro líquido ÷ faturamento.' }),
+      card({ nome: 'Investimento em anúncios', ic: 'ads', valor: f(a.gasto, 'brl'), chip: c('gasto', false), extra: rotS, ajuda: 'Gasto nas 3 contas da Meta (conta em dólar convertida pela cotação do dia).' }),
+      card({ nome: 'MER / ROAS global', ic: 'pulso', valor: f(a.mer, 'x'), chip: c('mer', true), extra: a.mer != null && a.roasEq != null ? (a.mer >= a.roasEq ? 'Acima do equilíbrio' : 'Abaixo do equilíbrio') : '', ajuda: 'Faturamento ÷ gasto em anúncios.' }),
+      card({ nome: 'ROAS de equilíbrio', ic: 'alvo', valor: f(a.roasEq, 'x'), chip: c('roasEq', false), extra: a.roasMeta ? 'Para a meta: ' + f(a.roasMeta, 'x') : '', ajuda: 'ROAS em que o lucro fica zero: faturamento ÷ (faturamento − taxas − produto − estornos).' }),
+      card({ nome: 'CPA atual', ic: 'alvo', valor: f(a.cpa, 'brl'), chip: c('cpa', false), extra: f(t.vendas) + ' pagos / ' + f(t.gerados) + ' gerados', ajuda: 'Gasto em anúncios ÷ pedidos pagos.' }),
+      card({ nome: 'CPA de equilíbrio', ic: 'gauge', valor: f(a.cpaEq, 'brl'), chip: c('cpaEq', true), extra: folga != null ? (folga >= 0 ? 'Folga de ' + f(folga, 'brl') : 'Estouro de ' + f(-folga, 'brl')) : '', ajuda: 'Quanto cada venda deixa antes dos anúncios: (faturamento − taxas − produto − estornos) ÷ pedidos pagos.' }),
+      card({ nome: 'Ticket médio', ic: 'tag', valor: f(a.ticket, 'brl'), chip: c('ticket', true), extra: a.upp != null ? f(a.upp, 'dec') + ' un./pedido' : '', ajuda: 'Faturamento ÷ pedidos pagos.' }),
+      card({ nome: 'Pedidos aprovados', ic: 'caixa', valor: f(t.vendas), chip: c('vendas', true), extra: rotS, ajuda: 'Pedidos pagos na Shopify (cartão aprovado ou Pix pago).' }),
+      card({ nome: 'Unidades vendidas', ic: 'caixa', valor: f(t.unidades), chip: c('unidades', true), extra: rotS, ajuda: 'Peças em pedidos pagos (leggings, shorts, manguitos, Sculpt).' }),
+      card({ nome: 'Custo dos produtos', ic: 'caixa', valor: f(a.custo, 'brl'), chip: c('custo', false), extra: a.custoPct != null ? f(a.custoPct, 'pct') + ' da receita' : '', ajuda: 'Custo SIHI em US$ × dólar do dia (tabela de 14/12; custo real quando o pedido já tem).' })
+    ].join('');
+    document.getElementById('mini').innerHTML = [
+      ['Taxas (gateway e Yampi)', f(t.taxas, 'brl')], ['Reembolsos e chargebacks', (t.estornos || 0) + ' · −' + f(t.perda_estornos || 0, 'brl')],
+      ['Cliques · CPC', f(t.cliques) + ' · ' + f(t.cpc, 'brl')], ['Carrinhos · IC', f(t.carrinhos) + ' · ' + f(t.ics)]
+    ].map(function (m) { return '<article class="card"><h3>' + m[0] + '</h3><div class="valor">' + m[1] + '</div></article>'; }).join('');
+
+    ads(); comp();
+  }
+
+  var ST = { ACTIVE: 'Ativo', PAUSED: 'Pausado', ADSET_PAUSED: 'Conjunto pausado', CAMPAIGN_PAUSED: 'Campanha pausada', IN_PROCESS: 'Processando', WITH_ISSUES: 'Com problema', DISAPPROVED: 'Reprovado', PENDING_REVIEW: 'Em análise' };
+  function st(s) { return '<span class="st' + (s === 'ACTIVE' || s === 'IN_PROCESS' ? ' on' : s === 'WITH_ISSUES' || s === 'DISAPPROVED' ? ' erro' : '') + '">' + esc(ST[s] || s || '—') + '</span>'; }
+  function ligado(s) { return s === 'ACTIVE' || s === 'IN_PROCESS'; }
+  function ordenar(lista, t) { var k = ordem[t][0], d = ordem[t][1];
+    return lista.sort(function (x, y) { var a = x[k], b = y[k]; if (a == null || (typeof a === 'number' && !isFinite(a))) return 1; if (b == null || (typeof b === 'number' && !isFinite(b))) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * d; }); }
+  function cabec(t, cols) {
+    var tr = document.getElementById('h-' + t); tr.replaceChildren();
+    cols.forEach(function (c) { var th = el('th', c[1] + (ordem[t][0] === c[0] ? (ordem[t][1] < 0 ? ' ↓' : ' ↑') : '')); th.className = (ordem[t][0] === c[0] ? 'sel ' : '') + (c[2] === 'txt' ? 'esq' : '');
+      th.addEventListener('click', function () { ordem[t] = [c[0], ordem[t][0] === c[0] ? -ordem[t][1] : (c[2] === 'txt' ? 1 : -1)]; ads(); }); tr.appendChild(th); });
+  }
+  function linhas(t, lista, cols) {
+    var tb = document.getElementById(t); tb.replaceChildren();
+    if (!lista.length) { var td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.textContent = 'Nada nesse período' + (document.getElementById('so-ativos').checked ? ' rodando agora.' : '.'); return; }
+    ordenar(lista, t).forEach(function (r) { var tr = tb.insertRow();
+      cols.forEach(function (c) { var td = tr.insertCell(), v = r[c[0]];
+        if (c[2] === 'st') td.innerHTML = st(v);
+        else if (c[2] === 'txt') { td.textContent = v || '—'; td.className = 'esq' + (c[0] === 'conta' ? '' : ' larga'); }
+        else { td.textContent = f(v, c[2]); if (c[0] === 'lucro' && v != null) td.className = v >= 0 ? 'ok' : 'bad'; }
+      }); });
   }
   function ads() {
-    var p = document.getElementById('per').value, tb = document.getElementById('ads'); tb.replaceChildren();
-    var linhas = dados.anuncios.filter(function (a) { return a.periodo === p; });
-    if (!linhas.length) { var tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 11; td.textContent = 'Nenhum anúncio gastou nesse período.'; return; }
-    linhas.forEach(function (a) {
-      var tr = tb.insertRow(), n = tr.insertCell();
-      n.appendChild(el('span', a.anuncio)); n.appendChild(el('span', a.conta + ' · ' + a.campanha, 'camp'));
-      [['gasto', 'brl'], ['cliques'], ['cpc', 'brl'], ['carrinhos'], ['ics'], ['vendas'], ['cpa', 'brl'], ['cpa_max', 'brl'], ['ticket', 'brl'], ['roas', 'x'], ['receita', 'brl'], ['custo', 'brl'], ['lucro', 'brl']].forEach(function (k) {
-        var td = tr.insertCell(); td.textContent = f(a[k[0]], k[1]); if (k[0] === 'lucro') td.className = a.lucro >= 0 ? 'ok' : 'bad';
-      });
-    });
+    var p = per, so = document.getElementById('so-ativos').checked, S = dados.status || { ads: {}, campanhas: {} };
+    var lista = dados.anuncios.filter(function (a) { return a.periodo === p; }).map(function (a) {
+      var c = S.campanhas[a.campaign_id] || {};
+      return Object.assign({}, a, { status: S.ads[a.ad_id] || null, status_camp: c.s || null });
+    }).filter(function (a) { return !so || (ligado(a.status) && ligado(a.status_camp)); });
+    // campanhas = soma dos anúncios
+    var cs = {};
+    lista.forEach(function (a) { var k = a.campaign_id || a.campanha;
+      var c = cs[k] || (cs[k] = { conta: a.conta, campanha: a.campanha, status: a.status_camp, orc: ((S.campanhas[a.campaign_id] || {}).orc) || null, ativos: ((S.campanhas[a.campaign_id] || {}).ativos) || 0, n: 0, gasto: 0, cliques: 0, carrinhos: 0, ics: 0, vendas: 0, receita: 0, custo: 0, lucro: 0 });
+      c.n++; ['gasto', 'cliques', 'carrinhos', 'ics', 'vendas', 'receita', 'custo', 'lucro'].forEach(function (m) { c[m] += a[m] || 0; }); });
+    var camps = Object.keys(cs).map(function (k) { var c = cs[k];
+      c.cpc = c.cliques ? c.gasto / c.cliques : null; c.cpa = c.vendas ? c.gasto / c.vendas : null; c.roas = c.gasto ? c.receita / c.gasto : null;
+      c.custo_carr = c.carrinhos ? c.gasto / c.carrinhos : null; c.custo_ic = c.ics ? c.gasto / c.ics : null; return c; });
+    document.getElementById('tit-camp').textContent = 'Campanhas · ' + p + ' (' + camps.length + ')';
+    document.getElementById('tit-ads').textContent = 'Anúncios · ' + p + ' (' + lista.length + ')';
+    var CC = [['conta', 'Conta', 'txt'], ['campanha', 'Campanha', 'txt'], ['status', 'Status', 'st'], ['orc', 'Orçamento/dia', 'brl'], ['ativos', 'Ads ativos'], ['gasto', 'Gasto', 'brl'], ['cpc', 'CPC', 'brl'],
+      ['carrinhos', 'Carrinhos'], ['ics', 'IC'], ['custo_ic', 'Custo/IC', 'brl'], ['vendas', 'Vendas'], ['cpa', 'CPA', 'brl'], ['roas', 'ROAS', 'x'], ['receita', 'Faturamento', 'brl'], ['lucro', 'Lucro', 'brl']];
+    var CA = [['conta', 'Conta', 'txt'], ['campanha', 'Campanha', 'txt'], ['anuncio', 'Anúncio', 'txt'], ['status', 'Status', 'st'], ['gasto', 'Gasto', 'brl'], ['cliques', 'Cliques'], ['cpc', 'CPC', 'brl'],
+      ['carrinhos', 'Carrinhos'], ['ics', 'IC'], ['vendas', 'Vendas'], ['cpa', 'CPA', 'brl'], ['cpa_max', 'CPA máx.', 'brl'], ['roas', 'ROAS', 'x'], ['receita', 'Faturamento', 'brl'], ['lucro', 'Lucro', 'brl']];
+    cabec('camp', CC); linhas('camp', camps, CC);
+    cabec('ads', CA); linhas('ads', lista, CA);
   }
   function comp() {
+    var h = document.getElementById('comp-h'); h.innerHTML = '<tr><th>Métrica</th>' + P.map(function (p) { return '<th>' + p + '</th>'; }).join('') + '</tr>';
     var tb = document.getElementById('comp'); tb.replaceChildren();
     [['Faturamento', 'receita', 'brl'], ['Taxas', 'taxas', 'brl'], ['Custo dos produtos', 'custo', 'brl'], ['Gasto em ads', 'gasto', 'brl'],
-     ['Reembolsos e chargebacks (qtd)', 'estornos'], ['Chargebacks (qtd)', 'chargebacks'], ['Valor devolvido', 'estornado', 'brl'], ['Perda com estornos', 'perda_estornos', 'brl'],
-     ['Lucro', 'lucro', 'brl'], ['Margem', 'margem', 'pct'], ['ROAS', 'roas', 'x'], ['Pedidos gerados', 'gerados'], ['Pedidos pagos', 'vendas'], ['CPA', 'cpa', 'brl'],
+     ['Reembolsos e chargebacks (qtd)', 'estornos'], ['Perda com estornos', 'perda_estornos', 'brl'],
+     ['Lucro', 'lucro', 'brl'], ['Margem', 'margem', 'pct'], ['ROAS', 'roas', 'x'], ['Pedidos gerados', 'gerados'], ['Pedidos pagos', 'vendas'], ['Unidades', 'unidades'], ['Ticket médio', 'ticket', 'brl'], ['CPA', 'cpa', 'brl'],
      ['Cliques no link', 'cliques'], ['CPC', 'cpc', 'brl'], ['Adições ao carrinho', 'carrinhos'], ['Inícios de checkout', 'ics']].forEach(function (m) {
       var tr = tb.insertRow(); tr.insertCell().textContent = m[0];
-      P.forEach(function (p) { var v = by(p)[m[1]], td = tr.insertCell(); td.textContent = f(v, m[2]); if (m[1] === 'lucro' && v !== null) td.className = v >= 0 ? 'ok' : 'bad'; });
+      P.forEach(function (p) { var v = by(p)[m[1]], td = tr.insertCell(); td.textContent = f(v, m[2]); if (m[1] === 'lucro' && v != null) td.className = v >= 0 ? 'ok' : 'bad'; });
     });
-  }
-  function resumo() {
-    var fr = function (p, n) { var t = by(p); return n + ' ' + (t.lucro >= 0 ? 'lucro' : 'prejuízo') + ' de ' + f(Math.abs(t.lucro), 'brl') + ', ' + f(t.vendas) + ' vendas pagas, CPA ' + f(t.cpa, 'brl'); };
-    document.getElementById('resumo').textContent = [fr('Hoje', 'Hoje:'), fr('Ontem', 'Ontem:'), fr('7 dias', 'Últimos 7 dias:')].join('. ') + '.';
-    document.getElementById('hora').textContent = 'Atualizado em ' + new Date(dados.gerado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' · dólar a R$ ' + Number(dados.cotacao).toFixed(2).replace('.', ',') + ' · a página recarrega sozinha a cada 5 min.';
+    document.getElementById('hora').textContent = 'Atualizado em ' + new Date(dados.gerado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' · dólar a R$ ' + Number(dados.cotacao).toFixed(2).replace('.', ',') + ' · meta de margem ' + f(dados.meta_margem || 0.2, 'pct') + ' · a página recarrega sozinha a cada 5 min.';
   }
   function cortes() {
-    (function (txt) {
+    (function () {
       var c = cortesDados || {}, tb = document.getElementById('cortes'); tb.replaceChildren();
       var nomes = {}; (dados ? dados.anuncios : []).forEach(function (a) { nomes[a.ad_id] = a.anuncio; });
       var linhas = [];
-      Object.keys(c.observacao || {}).forEach(function (id) { var o = c.observacao[id]; var fim = o.ate ? new Date(o.ate) : new Date(new Date(o.desde).getTime() + 864e5); var quando = o.tipo === 'meio_ticket' ? 'pausa se gastar R$ ' + Math.round(o.limite) + ' sem a 2ª venda' : null;
-        linhas.push([nomes[id] || id, 'Em observação', o.motivo, quando || 'decide em ' + fim.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }), o.desde]); });
-      (c.log || []).slice().reverse().forEach(function (e) { linhas.push([e.anuncio, { pausar: 'Pausado', liberar: 'Saiu da observação', observar: 'Em observação', observar_reduzir: 'Orçamento −30%', renovar: 'Mais 24 h', meio_ticket: 'Meio ticket (+R$ 70)' }[e.acao] || e.acao, e.regra, e.resultado, e.quando]); });
+      Object.keys(c.observacao || {}).forEach(function (id) { var o = c.observacao[id]; var fim = o.ate ? new Date(o.ate) : new Date(new Date(o.desde).getTime() + 864e5);
+        linhas.push([nomes[id] || id, o.tipo === 'revive' ? 'Religado (observação)' : 'Em observação', o.motivo, 'decide em ' + fim.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }), o.desde]); });
+      (c.log || []).slice().reverse().forEach(function (e) { linhas.push([e.anuncio, { pausar: 'Pausado', pausar_sempre: 'Pausado de vez', religar: 'Religado', liberar: 'Saiu da observação', observar: 'Em observação', observar_reduzir: 'Orçamento −30%', renovar: 'Mais 24 h' }[e.acao] || e.acao, e.regra, e.resultado, e.quando]); });
       if (!linhas.length) { var td = tb.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'Nenhum corte ainda.'; return; }
-      linhas.forEach(function (l) { var tr = tb.insertRow(); for (var i = 0; i < 4; i++) { var td = tr.insertCell(); td.textContent = l[i] || ''; if (i) td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; }
+      linhas.slice(0, 60).forEach(function (l) { var tr = tb.insertRow(); for (var i = 0; i < 4; i++) { var td = tr.insertCell(); td.textContent = l[i] || ''; if (i) td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; }
         tr.insertCell().textContent = new Date(l[4]).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }); });
     })();
   }
   function carregar() {
-    var s = getSenha(); if (!s) { mostrarLogin(''); return; }
-    fetch(API + '?formato=json&s=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (j) {
+    var senha = getSenha(); if (!senha) { mostrarLogin(''); return; }
+    fetch(API + '?formato=json&s=' + encodeURIComponent(senha)).then(function (r) { return r.json(); }).then(function (j) {
       if (j.erro) { setSenha(''); mostrarLogin('Senha errada.'); return; }
       document.getElementById('login').hidden = true; document.getElementById('painel').hidden = false;
-      if (!j.dados) { document.getElementById('resumo').textContent = 'Ainda sem dados.'; return; }
-      dados = j.dados; cortesDados = j.cortes; cards(); ads(); comp(); resumo(); cortes();
-    }).catch(function (e) { document.getElementById('resumo').textContent = 'Erro ao carregar: ' + e.message; });
+      if (!j.dados) { document.getElementById('insight').textContent = 'Ainda sem dados.'; return; }
+      dados = j.dados; cortesDados = j.cortes; render(); cortes();
+    }).catch(function (e) { document.getElementById('insight').textContent = 'Erro ao carregar: ' + e.message; });
   }
   function mostrarLogin(msg) { document.getElementById('painel').hidden = true; document.getElementById('login').hidden = false; document.getElementById('erro').textContent = msg; }
   document.getElementById('form').addEventListener('submit', function (ev) { ev.preventDefault(); setSenha(document.getElementById('senha').value); document.getElementById('erro').textContent = 'Entrando…'; carregar(); });
   document.getElementById('sair').addEventListener('click', function (ev) { ev.preventDefault(); setSenha(''); mostrarLogin(''); });
-  document.getElementById('per').addEventListener('change', function () { if (dados) ads(); });
+  document.getElementById('so-ativos').addEventListener('change', function () { if (dados) ads(); });
   carregar();
   setInterval(carregar, 5 * 60 * 1000);
 })();
