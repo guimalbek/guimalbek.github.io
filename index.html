@@ -58,6 +58,8 @@
   .st.on { background: #123321; color: var(--ok); } .st.erro { background: #3a1616; color: var(--bad); }
   table.ord th:first-child, table.ord td:first-child { min-width: 7em; }
   td.esq, th.esq { text-align: left; white-space: normal; } td.larga { min-width: 17em; }
+  .h3 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 14px 0 8px; }
+  td.hora { font-weight: 700; color: var(--ink); }
   .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
 </style>
 </head>
@@ -88,10 +90,19 @@
   <p class="note">Clique no título de uma coluna para ordenar. Status = situação agora na Meta. Venda = pedido pago na Shopify, ligado ao anúncio pela UTM do pedido; pedido sem UTM vai para o anúncio a que a Meta atribuiu uma compra de mesmo valor no mesmo dia (se não casar, entra só no total do topo, não nas tabelas). Lucro = faturamento − taxas − produto − gasto. CPA máx. = 80% do que cada venda do anúncio deixa.</p>
 
   <h2>Cortes e observações</h2>
+  <h3 class="h3" id="tit-hoje">Hoje: o que o Claude fez</h3>
+  <div class="wrap"><table>
+    <thead><tr><th>Hora</th><th>Ação</th><th>Anúncio</th><th>Por quê</th><th>Resultado</th></tr></thead>
+    <tbody id="feito-hoje"></tbody></table></div>
+  <h3 class="h3">Em observação agora</h3>
+  <div class="wrap"><table>
+    <thead><tr><th>Anúncio</th><th>Situação</th><th>Por quê</th><th>Decide em</th></tr></thead>
+    <tbody id="obs"></tbody></table></div>
+  <h3 class="h3">Histórico (dias anteriores)</h3>
   <div class="wrap"><table>
     <thead><tr><th>Anúncio</th><th>Ação</th><th>Por quê</th><th>Resultado</th><th>Quando</th></tr></thead>
     <tbody id="cortes"></tbody></table></div>
-  <p class="note">As regras de corte rodam sozinhas de hora em hora no Google. Cada ação também chega por e-mail.</p>
+  <p class="note">As regras de corte rodam sozinhas de hora em hora no Google (perto do minuto 12) e cada ação também chega por e-mail. "Claude (à mão)" = ação feita numa conversa com o Claude a seu pedido.</p>
 
   <h2>Todas as métricas</h2>
   <div class="wrap"><table>
@@ -277,17 +288,42 @@
     document.getElementById('hora').textContent = 'Atualizado em ' + new Date(dados.gerado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' · dólar a R$ ' + Number(dados.cotacao).toFixed(2).replace('.', ',') + ' · meta de margem ' + f(dados.meta_margem || 0.2, 'pct') + ' · a página recarrega sozinha a cada 5 min.';
   }
   function cortes() {
-    (function () {
-      var c = cortesDados || {}, tb = document.getElementById('cortes'); tb.replaceChildren();
+    (function (txt) {
+      var c = JSON.parse(txt || '{}');
       var nomes = {}; (dados ? dados.anuncios : []).forEach(function (a) { nomes[a.ad_id] = a.anuncio; });
-      var linhas = [];
-      Object.keys(c.observacao || {}).forEach(function (id) { var o = c.observacao[id]; var fim = o.ate ? new Date(o.ate) : new Date(new Date(o.desde).getTime() + 864e5);
-        linhas.push([nomes[id] || id, o.tipo === 'revive' ? 'Religado (observação)' : 'Em observação', o.motivo, 'decide em ' + fim.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }), o.desde]); });
-      (c.log || []).slice().reverse().forEach(function (e) { linhas.push([e.anuncio, { pausar: 'Pausado', pausar_sempre: 'Pausado de vez', religar: 'Religado', liberar: 'Saiu da observação', observar: 'Em observação', observar_reduzir: 'Orçamento −30%', renovar: 'Mais 24 h' }[e.acao] || e.acao, e.regra, e.resultado, e.quando]); });
-      if (!linhas.length) { var td = tb.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'Nenhum corte ainda.'; return; }
-      linhas.slice(0, 60).forEach(function (l) { var tr = tb.insertRow(); for (var i = 0; i < 4; i++) { var td = tr.insertCell(); td.textContent = l[i] || ''; if (i) td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; }
-        tr.insertCell().textContent = new Date(l[4]).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }); });
-    })();
+      var S = (dados && dados.status) || { ads: {} };
+      var AC = { pausar: 'Pausou', pausar_sempre: 'Pausou de vez', religar: 'Religou', liberar: 'Tirou da observação', observar: 'Pôs em observação', decaindo: 'Pôs em observação (12 h)',
+        observar_reduzir: 'Orçamento −30%', renovar: 'Mais 24 h', ajuste: 'Ajuste agendado', reduzir: 'Reduziu orçamento' };
+      var fmt = function (iso, o) { return new Date(iso).toLocaleString('pt-BR', Object.assign({ timeZone: 'America/Sao_Paulo' }, o)); };
+      var diaBR = function (iso) { return fmt(iso, { year: 'numeric', month: '2-digit', day: '2-digit' }); };
+      var hoje = diaBR(new Date().toISOString());
+      var log = (c.log || []).slice().reverse();
+      var deHoje = log.filter(function (e) { return e.quando && diaBR(e.quando) === hoje && e.acao !== 'aguardar'; });
+      var cel = function (tr, txt, cls) { var td = tr.insertCell(); td.textContent = txt == null ? '' : txt; td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; if (cls) td.className = cls; return td; };
+      var vazio = function (tb, n, txt) { var td = tb.insertRow().insertCell(); td.colSpan = n; td.textContent = txt; td.style.textAlign = 'left'; };
+      // 1) hoje
+      document.getElementById('tit-hoje').textContent = 'Hoje (' + hoje.slice(0, 5) + '): o que o Claude fez · ' + (deHoje.length ? deHoje.length + (deHoje.length > 1 ? ' ações' : ' ação') : 'nenhuma ação');
+      var tb = document.getElementById('feito-hoje'); tb.replaceChildren();
+      if (!deHoje.length) vazio(tb, 5, 'Nenhum corte, religamento ou ajuste hoje até agora' + (c.ultima_execucao ? ' (última checagem das regras: ' + fmt(c.ultima_execucao.quando, { hour: '2-digit', minute: '2-digit' }) + ', ' + c.ultima_execucao.ativos + ' anúncios ativos olhados).' : '.'));
+      deHoje.forEach(function (e) { var tr = tb.insertRow();
+        cel(tr, fmt(e.quando, { hour: '2-digit', minute: '2-digit' }), 'hora');
+        var ac = (AC[e.acao] || e.acao) + (e.por ? ' · Claude (à mão)' : ' · regra automática');
+        cel(tr, ac, /paus/.test(e.acao) ? 'bad' : e.acao === 'religar' ? 'ok' : '');
+        cel(tr, e.anuncio); cel(tr, e.regra || e.por); cel(tr, e.resultado); });
+      // 2) observações só de anúncios que ainda estão rodando
+      var tbo = document.getElementById('obs'); tbo.replaceChildren();
+      var obs = Object.keys(c.observacao || {}).filter(function (id) { var st = S.ads[id]; return st === 'ACTIVE' || st === 'IN_PROCESS'; });
+      if (!obs.length) vazio(tbo, 4, 'Nenhum anúncio ativo em observação.');
+      obs.forEach(function (id) { var o = c.observacao[id], tr = tbo.insertRow(); var fim = o.ate ? o.ate : new Date(new Date(o.desde).getTime() + (o.tipo === 'revive' ? 0 : 864e5 / 2)).toISOString();
+        cel(tr, nomes[id] || id); cel(tr, o.tipo === 'revive' ? 'Religado a seu pedido' : 'Em observação'); cel(tr, o.motivo);
+        cel(tr, o.tipo === 'revive' && !o.ate ? (o.limite ? 'pausa com R$ ' + o.limite + ' sem venda' : 'regra de religado') : fmt(fim, { dateStyle: 'short', timeStyle: 'short' })); });
+      // 3) histórico
+      var tbh = document.getElementById('cortes'); tbh.replaceChildren();
+      var antes = log.filter(function (e) { return !(e.quando && diaBR(e.quando) === hoje) && e.acao !== 'aguardar'; }).slice(0, 60);
+      if (!antes.length) vazio(tbh, 5, 'Nada registrado.');
+      antes.forEach(function (e) { var tr = tbh.insertRow(); cel(tr, e.anuncio); cel(tr, (AC[e.acao] || e.acao) + (e.por ? ' · Claude (à mão)' : '')); cel(tr, e.regra || e.por); cel(tr, e.resultado);
+        cel(tr, fmt(e.quando, { dateStyle: 'short', timeStyle: 'short' })); });
+    })(JSON.stringify(cortesDados || {}));
   }
   function carregar() {
     var senha = getSenha(); if (!senha) { mostrarLogin(''); return; }
